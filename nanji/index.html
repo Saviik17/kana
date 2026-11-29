@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="なんじ？">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>なんじ？ — L'heure et les dates</title>
+<style>
+:root{--ink:#161616;--red:#d9002b;--red2:#fbe7ea;--grey:#8b8b8b;--line:#ececec;--soft:#f7f7f5;--ok:#0a7d4f;--ok2:#e3f4ec;
+--jp:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#fff;color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+main{max-width:560px;margin:0 auto;padding:calc(var(--st) + 18px) 18px calc(var(--sb) + 150px)}
+.jp{font-family:var(--jp)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--red)}
+.muted{color:var(--grey);font-size:15px}
+h2{font-size:15px;color:var(--grey);font-weight:600;margin:22px 0 10px}
+.hero{border:2px solid var(--ink);border-radius:20px;padding:18px;display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.hero .clock{width:86px;flex:none}
+.hero b{display:block;font-size:20px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{border:2px solid var(--line);border-radius:18px;padding:14px;text-align:left;min-height:108px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .12s,border-color .12s}
+.mode:active{transform:scale(.97)}
+.mode .ic{font-family:var(--jp);font-size:26px;font-weight:700;line-height:1}
+.mode b{font-size:16px}
+.mode span{font-size:13px;color:var(--grey)}
+.mode.all{grid-column:1/-1;background:var(--ink);color:#fff;border-color:var(--ink);min-height:70px;flex-direction:row;align-items:center}
+.mode.all span{color:#bbb}
+.mode.err{grid-column:1/-1;background:var(--red2);border-color:var(--red2);min-height:64px;flex-direction:row;align-items:center}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 20px;border-radius:15px;background:var(--ink);color:#fff;font-weight:700;font-size:17px;width:100%;transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn.red{background:var(--red)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.btn:disabled{opacity:.35}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* quiz */
+.qtop{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.x{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);font-size:20px;flex:none}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:4px;transition:width .3s}
+.kick{font-size:13px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.prompt{font-size:21px;font-weight:700;margin-bottom:14px}
+.stage{border:2px solid var(--ink);border-radius:20px;min-height:200px;display:grid;place-items:center;padding:18px;margin-bottom:16px;
+background:linear-gradient(var(--red2) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,var(--red2) 1px,transparent 1px) 0 0/26px 26px,#fff}
+.stage .clock{width:min(52vw,210px)}
+.digi{font-variant-numeric:tabular-nums;font-size:min(22vw,92px);font-weight:800;letter-spacing:.02em}
+.big{font-family:var(--jp);font-weight:700;font-size:min(12vw,52px);text-align:center;line-height:1.2}
+.big.fr{font-family:inherit}
+.sub{font-size:15px;color:var(--grey);text-align:center;margin-top:6px}
+.listen{width:96px;height:96px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}
+.listen svg{width:44px;height:44px}
+.opts{display:grid;gap:10px}
+.opt{min-height:58px;border:2px solid var(--line);border-radius:15px;padding:10px 16px;font-family:var(--jp);font-size:20px;font-weight:600;text-align:left;transition:transform .1s,border-color .12s}
+.opt.fr{font-family:inherit;font-size:18px}
+.opt.num{font-variant-numeric:tabular-nums;font-size:24px;font-weight:800;text-align:center;font-family:inherit}
+.opt:active{transform:scale(.98)}
+.opt.ok{border-color:var(--ok);background:var(--ok2)}
+.opt.ko{border-color:var(--red);background:var(--red2)}
+.opt:disabled{color:inherit;opacity:1}
+.opt.dim{opacity:.4}
+/* tiles */
+.ans{min-height:76px;border:2px dashed var(--line);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;margin-bottom:14px}
+.ans.ok{border:2px solid var(--ok);background:var(--ok2)}
+.ans.ko{border:2px solid var(--red);background:var(--red2)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;margin-bottom:16px}
+.tile{min-height:50px;padding:0 16px;border-radius:13px;border:2px solid var(--ink);background:#fff;font-family:var(--jp);font-size:19px;font-weight:600;box-shadow:0 3px 0 var(--ink);transition:transform .08s}
+.tile:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.tile.gone{visibility:hidden}
+/* feedback */
+#fb{position:fixed;left:0;right:0;bottom:0;z-index:9;transform:translateY(110%);transition:transform .28s cubic-bezier(.2,.8,.2,1);background:#fff;border-top:3px solid var(--ok);box-shadow:0 -10px 30px rgba(0,0,0,.08)}
+#fb.show{transform:none}
+#fb.ko{border-color:var(--red)}
+#fb .in{max-width:560px;margin:0 auto;padding:16px 18px calc(var(--sb) + 16px)}
+#fb h3{font-size:20px;color:var(--ok);margin-bottom:4px}
+#fb.ko h3{color:var(--red)}
+#fb .a{font-family:var(--jp);font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#fb .t{font-size:15px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+#fb .t:empty{display:none}
+.say{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.say svg{width:20px;height:20px}
+/* end */
+.score{font-size:64px;font-weight:800;text-align:center;line-height:1}
+.score small{font-size:24px;color:var(--grey)}
+.errs{border:2px solid var(--line);border-radius:16px;padding:6px 14px;margin:16px 0}
+.er{padding:10px 0;border-bottom:1px solid var(--line)}
+.er:last-child{border:0}
+.er b{font-family:var(--jp);display:block;font-size:18px}
+.er span{font-size:14px;color:var(--grey)}
+.set{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;border-top:1px solid var(--line);font-size:16px}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.set.on .sw{background:var(--red)}.set.on .sw::after{transform:translateX(20px)}
+.toast{position:fixed;left:50%;top:calc(var(--st) + 14px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:20}
+@keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:none;opacity:1}}
+.pop{animation:pop .25s ease-out}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .25s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="fb"><div class="in"><h3></h3><div class="a"></div><div class="t"></div><button class="btn" data-act="cont">Continuer</button></div></div>
+<script>
+/* ——— utilitaires ——— */
+const app = document.getElementById('app'), fb = document.getElementById('fb');
+const KEY = 'nanji-v1';
+let S; try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
+S.best = S.best || {}; S.err = S.err || []; if (S.sound == null) S.sound = true; S.done = S.done || 0;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const R = n => Math.random() * n | 0;
+const pick = a => a[R(a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+/* ——— voix et sons ——— */
+let voice = null;
+const loadVoice = () => { try { const v = speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang)); voice = v.find(x => /Kyoko|O-ren|Otoya|Hattori|Google/i.test(x.name)) || v[0] || null; } catch (e) {} };
+try { loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; } catch (e) {}
+function speak(t) {
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\s+/g, '、')); u.lang = 'ja-JP'; if (voice) u.voice = voice; u.rate = .85; speechSynthesis.speak(u); } catch (e) {}
+}
+let ac = null;
+function fx(ok) {
+  if (!S.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime;
+    (ok ? [[784, 0], [1175, .09]] : [[220, 0], [175, .12]]).forEach(([f, d]) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = ok ? 'sine' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.16, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .28);
+      o.connect(g).connect(ac.destination); o.start(t + d); o.stop(t + d + .32);
+    });
+  } catch (e) {}
+}
+
+/* ——— lectures ——— */
+const H = ['', 'いち', 'に', 'さん', 'よ', 'ご', 'ろく', 'しち', 'はち', 'く', 'じゅう', 'じゅういち', 'じゅうに'];
+const hourR = h => H[h] + 'じ';
+const U = ['', 'いっぷん', 'にふん', 'さんぷん', 'よんぷん', 'ごふん', 'ろっぷん', 'ななふん', 'はっぷん', 'きゅうふん'];
+const UW = ['', ['いちふん', 'いっふん'], ['にぷん'], ['さんふん'], ['よんふん', 'よふん'], ['ごぷん'], ['ろくふん', 'ろっふん'], ['ななぷん'], ['はちぷん', 'はっふん'], ['きゅうぷん', 'くふん']];
+const T = ['', 'じゅう', 'にじゅう', 'さんじゅう', 'よんじゅう', 'ごじゅう'];
+const TEN = ['', 'じゅっぷん', 'にじゅっぷん', 'さんじゅっぷん', 'よんじゅっぷん', 'ごじゅっぷん'];
+const minR = m => !m ? '' : m % 10 ? T[m / 10 | 0] + U[m % 10] : TEN[m / 10];
+const minW = m => m % 10 ? UW[m % 10].map(w => T[m / 10 | 0] + w) : [T[m / 10] + 'ふん', T[m / 10].replace(/う$/, 'っ') + 'ふん'];
+const HW = {4: ['よんじ', 'しじ'], 9: ['きゅうじ']};
+function tp(h, m, ap) { const h12 = h % 12 || 12; return {ap: ap ? (h < 12 ? 'ごぜん' : 'ごご') : '', hr: hourR(h12), mn: m === 30 ? 'はん' : minR(m), half: m === 30}; }
+const tj = p => [p.ap, p.hr + (p.half ? p.mn : p.mn ? ' ' + p.mn : '')].filter(Boolean).join(' ');
+const timeR = (h, m, ap) => tj(tp(h, m, ap));
+const D = ['', 'ついたち', 'ふつか', 'みっか', 'よっか', 'いつか', 'むいか', 'なのか', 'ようか', 'ここのか', 'とおか'];
+const NUM = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'しち', 'はち', 'く', 'じゅう'];
+function dateR(d) {
+  if (d <= 10) return D[d];
+  if (d === 14) return 'じゅうよっか'; if (d === 20) return 'はつか'; if (d === 24) return 'にじゅうよっか';
+  const t = d / 10 | 0, u = d % 10;
+  return (t === 1 ? 'じゅう' : NUM[t] + 'じゅう') + (u ? NUM[u] : '') + 'にち';
+}
+const DW = {1: ['いちにち', 'ついか'], 2: ['ににち', 'ふたか'], 3: ['さんにち', 'むいか'], 4: ['ようか', 'よんにち'], 5: ['ごにち', 'いっか'], 6: ['みっか', 'ろくにち'], 7: ['しちにち', 'ななか'], 8: ['よっか', 'はちにち'], 9: ['くにち', 'ここか'], 10: ['じゅうにち', 'とおにち'], 14: ['じゅうよんにち', 'じゅうようか'], 20: ['にじゅうにち', 'にじゅっか'], 24: ['にじゅうよんにち', 'にじゅうようか']};
+const DN = {1: [11, 7], 2: [20, 12], 3: [6, 13], 4: [8, 14], 5: [15, 6], 6: [3, 16], 7: [1, 17], 8: [4, 18], 9: [19, 10], 10: [20, 9], 14: [4, 24], 20: [2, 10], 24: [4, 14]};
+const MO = ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const monthR = m => (m === 4 ? 'し' : H[m]) + 'がつ';
+const MW = {4: ['よんがつ', 'よがつ'], 7: ['なながつ'], 9: ['きゅうがつ']};
+const DAYS = [['lundi', 'げつようび', '月', 'la lune'], ['mardi', 'かようび', '火', 'le feu'], ['mercredi', 'すいようび', '水', "l'eau"], ['jeudi', 'もくようび', '木', "l'arbre"], ['vendredi', 'きんようび', '金', "l'or"], ['samedi', 'どようび', '土', 'la terre'], ['dimanche', 'にちようび', '日', 'le soleil']];
+const pad = n => String(n).padStart(2, '0');
+const hm = (h, m) => h + ':' + pad(m);
+
+/* ——— astuces ——— */
+function tipTime(h, m, ap) {
+  const h12 = h % 12 || 12, t = [];
+  if (h12 === 4) t.push('4 h = よじ (pas よんじ).');
+  if (h12 === 7) t.push('7 h = しちじ.');
+  if (h12 === 9) t.push('9 h = くじ (pas きゅうじ).');
+  const u = m % 10;
+  if (m && m !== 30 && [0, 1, 3, 4, 6, 8].includes(u)) t.push('Les minutes en 1, 3, 4, 6, 8 et 10 prennent ぷん : ' + minR(m) + '.');
+  if (m === 30) t.push('30 min = はん, collé à l\'heure.');
+  if (ap) t.push((h < 12 ? 'ごぜん (matin)' : 'ごご (après-midi)') + ' se met devant l\'heure.');
+  return t.join(' ');
+}
+function tipDate(d) {
+  if (d <= 10) return 'Du 1er au 10, chaque date a son propre nom.';
+  if ([14, 20, 24].includes(d)) return 'Exception : le 14 = じゅうよっか, le 20 = はつか, le 24 = にじゅうよっか.';
+  return 'À partir du 11 : nombre + にち.' + ([17, 19].includes(d) ? ' (7 = しち, 9 = く)' : '');
+}
+const tipMonth = m => m === 4 ? 'Avril = しがつ : le 4 se lit し.' : m === 7 ? 'Juillet = しちがつ.' : m === 9 ? 'Septembre = くがつ : le 9 se lit く.' : 'nombre + がつ.';
+
+/* ——— horloge ——— */
+function clock(h, m, size) {
+  const a = ((h % 12) + m / 60) * 30 * Math.PI / 180, b = m * 6 * Math.PI / 180;
+  let t = '';
+  for (let i = 0; i < 60; i++) { const r = i * 6 * Math.PI / 180, big = i % 5 === 0, r1 = big ? 38 : 41; t += `<line x1="${(50 + r1 * Math.sin(r)).toFixed(2)}" y1="${(50 - r1 * Math.cos(r)).toFixed(2)}" x2="${(50 + 44 * Math.sin(r)).toFixed(2)}" y2="${(50 - 44 * Math.cos(r)).toFixed(2)}" stroke="#161616" stroke-width="${big ? 2.6 : .8}" stroke-linecap="round"/>`; }
+  return `<svg class="clock" viewBox="0 0 100 100" aria-label="Horloge"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#161616" stroke-width="3"/>${t}
+  <line x1="50" y1="50" x2="${(50 + 23 * Math.sin(a)).toFixed(2)}" y2="${(50 - 23 * Math.cos(a)).toFixed(2)}" stroke="#161616" stroke-width="5.5" stroke-linecap="round"/>
+  <line x1="50" y1="50" x2="${(50 + 35 * Math.sin(b)).toFixed(2)}" y2="${(50 - 35 * Math.cos(b)).toFixed(2)}" stroke="#d9002b" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="50" cy="50" r="3.5" fill="#161616"/></svg>`;
+}
+
+/* ——— générateurs de questions ——— */
+function opts(correct, cands, fb = [], n = 4) {
+  const out = [correct];
+  for (const c of shuffle(cands).concat(shuffle(fb))) { if (out.length >= n) break; if (c && !out.includes(c)) out.push(c); }
+  return shuffle(out);
+}
+const timeFb = (h, m, ap) => [1, 11, 2, 10].map(k => { const p = tp(h, m, ap); return tj({...p, hr: hourR(((h % 12 || 12) + k - 1) % 12 + 1)}); }).concat([5, 15, 25].map(k => timeR(h, (m + k) % 60, ap)));
+function timeCands(h, m, ap) {
+  const p = tp(h, m, ap), c = [], h12 = h % 12 || 12;
+  (HW[h12] || []).forEach(w => c.push(tj({...p, hr: w})));
+  if (m && m !== 30) minW(m).forEach(w => c.push(tj({...p, mn: w})));
+  if (ap) { c.push(tj({...p, ap: p.ap === 'ごご' ? 'ごぜん' : 'ごご'})); c.push(tj({...p, ap: ''}) + ' ' + p.ap); }
+  const nh = ((h12 + (R(2) ? 1 : 11) - 1) % 12) + 1;
+  c.push(tj({...p, hr: hourR(nh)}));
+  if (m) c.push(tj({...p, mn: m === 30 ? 'じゅっぷん' : 'はん', half: m !== 30}));
+  else c.push(tj({...p, mn: minR(pick([5, 10, 15])), half: false}));
+  if (m === 30) c.push(tj({...p, mn: 'さんじゅうふん', half: false}));
+  return c;
+}
+const MINS = [0, 0, 5, 10, 15, 20, 30, 30, 45, 1, 3, 4, 6, 8, 10, 40];
+const hourPick = () => pick([4, 4, 7, 9, 9, 1, 2, 3, 5, 6, 8, 10, 11, 12]);
+const G = {
+  clock(a) {
+    a = a || {h: hourPick(), m: 5 * R(12)};
+    const ans = timeR(a.h, a.m, false);
+    return {g: 'clock', a, kick: "L'heure", prompt: 'なんじですか。', stage: clock(a.h, a.m), opts: opts(ans, timeCands(a.h, a.m, false), timeFb(a.h, a.m, false)), ans, tip: tipTime(a.h, a.m, false), label: 'Horloge ' + hm(a.h, a.m)};
+  },
+  digital(a) {
+    if (!a) { let h = hourPick(); if (R(2)) h = h === 12 ? 12 : h + 12; if (h === 24) h = 12; a = {h, m: pick(MINS)}; }
+    const ans = timeR(a.h, a.m, true);
+    return {g: 'digital', a, kick: "L'heure", prompt: "Comment tu dis cette heure ?", stage: `<div class="digi">${hm(a.h, a.m)}</div>`, opts: opts(ans, timeCands(a.h, a.m, true), timeFb(a.h, a.m, true)), ans, tip: tipTime(a.h, a.m, true), label: hm(a.h, a.m)};
+  },
+  listen(a) {
+    if (!a) { let h = hourPick(); if (R(2) && h < 12) h += 12; a = {h, m: pick(MINS)}; }
+    const say = timeR(a.h, a.m, true), ans = hm(a.h, a.m), h12 = a.h % 12 || 12, pm = a.h >= 12;
+    const to24 = x => pm ? (x === 12 ? 12 : x + 12) : (x === 12 ? 0 : x);
+    const c = [];
+    ({4: [7, 9], 7: [4, 1], 9: [4, 7], 1: [7, 11], 8: [1, 6]}[h12] || [h12 % 12 + 1]).forEach(x => c.push(hm(to24(x), a.m)));
+    c.push(hm(pm ? (a.h === 12 ? 0 : a.h - 12) : a.h + 12, a.m));
+    const mm = {1: 8, 8: 1, 6: 8, 3: 4, 4: 3, 10: 20, 20: 10, 30: 3, 0: 10, 45: 15, 15: 45, 5: 50, 40: 4}[a.m];
+    if (mm != null) c.push(hm(a.h, mm)); c.push(hm(a.h, (a.m + 10) % 60));
+    return {g: 'listen', a, kick: 'Écoute', prompt: 'Quelle heure tu entends ?', stage: `<button class="listen" data-act="replay" aria-label="Réécouter">${SPK}</button>`, say, opts: opts(ans, c, [5, 15, 20, 25].map(k => hm(a.h, (a.m + k) % 60))), num: true, ans, shown: say, tip: tipTime(a.h, a.m, true), label: 'Écoute ' + ans};
+  },
+  date(a) {
+    a = a || {d: R(3) ? pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 20, 24]) : 11 + R(21), rev: !R(3)};
+    const r = dateR(a.d);
+    if (a.rev) {
+      const c = (DN[a.d] || [a.d > 1 ? a.d - 1 : 2, a.d < 31 ? a.d + 1 : 30]).map(x => 'le ' + (x === 1 ? '1er' : x));
+      c.push('le ' + (a.d + 10 > 31 ? a.d - 10 : a.d + 10));
+      const ans = 'le ' + (a.d === 1 ? '1er' : a.d);
+      return {g: 'date', a, kick: 'Les dates', prompt: "C'est quelle date ?", stage: `<div class="big">${r}</div>`, say: r, opts: opts(ans, c, [1, 2, 3, 4, 5].map(k => a.d + k <= 31 ? a.d + k : a.d - k).map(x => 'le ' + (x === 1 ? '1er' : x))), fr: true, ans, shown: ans + ' = ' + r, tip: tipDate(a.d), label: r};
+    }
+    const c = (DW[a.d] || [dateR(a.d === 31 ? 30 : a.d + 1), dateR(a.d - 1)]).slice();
+    if (a.d > 10 && ![14, 20, 24].includes(a.d)) c.push(dateR(a.d).replace('にち', 'か'));
+    c.push(dateR(pick([4, 8, 14, 20, 24, 3, 6])));
+    return {g: 'date', a, kick: 'Les dates', prompt: 'Comment on dit cette date ?', stage: `<div class="big fr">le ${a.d === 1 ? '1er' : a.d}</div>`, opts: opts(r, c, [1, 2, 3, 5].map(k => dateR(a.d + k <= 31 ? a.d + k : a.d - k))), ans: r, tip: tipDate(a.d), label: 'le ' + a.d};
+  },
+  month(a) {
+    a = a || {m: pick([4, 4, 7, 7, 9, 9, 1, 2, 3, 5, 6, 8, 10, 11, 12]), rev: !R(3)};
+    const r = monthR(a.m);
+    if (a.rev) {
+      const c = [a.m % 12 + 1, (a.m + 10) % 12 + 1, {4: 7, 7: 4, 9: 4, 1: 7}[a.m] || (a.m + 5) % 12 + 1].map(x => MO[x]);
+      return {g: 'month', a, kick: 'Les mois', prompt: "C'est quel mois ?", stage: `<div class="big">${r}</div>`, say: r, opts: opts(MO[a.m], c, [2, 3, 4, 5].map(k => MO[(a.m + k - 1) % 12 + 1])), fr: true, ans: MO[a.m], shown: MO[a.m] + ' = ' + r, tip: tipMonth(a.m), label: r};
+    }
+    const c = (MW[a.m] || []).concat([monthR(a.m % 12 + 1), monthR((a.m + 10) % 12 + 1), monthR({4: 7, 7: 4, 9: 4}[a.m] || (a.m + 3) % 12 + 1)]);
+    return {g: 'month', a, kick: 'Les mois', prompt: 'Comment on dit ce mois ?', stage: `<div class="big fr">${MO[a.m]}</div>`, opts: opts(r, c, [2, 4, 5, 6].map(k => monthR((a.m + k - 1) % 12 + 1))), ans: r, tip: tipMonth(a.m), label: MO[a.m]};
+  },
+  day(a) {
+    a = a || {i: R(7), k: R(3)};
+    const d = DAYS[a.i], others = DAYS.filter((_, j) => j !== a.i);
+    const tip = `${d[2]} = ${d[3]} → ${d[1]} (${d[0]})`;
+    if (a.k === 0) return {g: 'day', a, kick: 'Les jours', prompt: 'Comment on dit ce jour ?', stage: `<div class="big fr">${d[0]}</div>`, opts: opts(d[1], others.map(x => x[1])), ans: d[1], tip, label: d[0]};
+    if (a.k === 1) return {g: 'day', a, kick: 'Les jours', prompt: "C'est quel jour ?", stage: `<div class="big">${d[1]}</div>`, say: d[1], opts: opts(d[0], others.map(x => x[0])), fr: true, ans: d[0], shown: d[0] + ' = ' + d[1], tip, label: d[1]};
+    return {g: 'day', a, kick: 'Les jours', prompt: 'Ce kanji, c\'est quel jour ?', stage: `<div><div class="big" style="font-size:min(30vw,120px)">${d[2]}</div><div class="sub">${d[3]}</div></div>`, opts: opts(d[1], others.map(x => x[1])), ans: d[1], tip, label: d[2] + ' (' + d[0] + ')'};
+  },
+  build(a) {
+    if (!a) a = {k: pick(['t', 't', 'r', 'r', 'd', 'q']), s: R(1e6)};
+    const rnd = (() => { let x = a.s + 1; return n => { x = (x * 9301 + 49297) % 233280; return Math.floor(x / 233280 * n); }; })();
+    const rp = arr => arr[rnd(arr.length)];
+    let fr, parts, extra;
+    if (a.k === 't') {
+      const h = rp([4, 7, 9, 1, 3, 5, 8, 10, 11]) + (rnd(2) ? 12 : 0), m = rp([0, 30, 30, 10, 15, 45, 5, 20]), p = tp(h, m, true);
+      fr = `Il est ${h} h${m ? ' ' + pad(m) : ''}.`; parts = [p.ap, p.hr]; if (m) parts.push(p.mn); parts.push('です');
+      extra = p.ap === 'ごご' ? 'ごぜん' : 'ごご';
+      if (rnd(2)) { parts.unshift('いま'); fr = 'Maintenant, ' + fr.toLowerCase(); }
+    } else if (a.k === 'r') {
+      if (rnd(3)) {
+        const pl = rp([['としょかん', 'La bibliothèque'], ['カフェ', 'Le café'], ['ぎんこう', 'La banque'], ['スーパー', 'Le supermarché'], ['びょういん', "L'hôpital"]]);
+        const s = rp([7, 8, 9, 10, 11]), e = rp([15, 16, 17, 18, 19, 20, 21]), sm = rnd(3) ? 0 : 30;
+        fr = `${pl[1]} : ${s}:${pad(sm)} – ${e}:00`; parts = [pl[0] + 'は', hourR(s) + (sm ? 'はん' : ''), 'から', hourR(e - 12), 'まで', 'です']; extra = 'に';
+      } else {
+        const i = rnd(3), j = 4 + rnd(3);
+        fr = `L'école : du ${DAYS[i][0]} au ${DAYS[j][0]}`; parts = ['がっこうは', DAYS[i][1], 'から', DAYS[j][1], 'まで', 'です']; extra = 'の';
+      }
+    } else if (a.k === 'd') {
+      const mo = 1 + rnd(12), d = rp([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 20, 24]), h = rp([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+      const ev = rp([['ライブ', 'Le concert'], ['パーティー', 'La fête'], ['しけん', "L'examen"], ['たんじょうび', "L'anniversaire"]]);
+      fr = `${ev[1]} : le ${d === 1 ? '1er' : d} ${MO[mo]} à ${h + 12} h`;
+      parts = [ev[0] + 'は', monthR(mo), dateR(d), 'の', 'ごご', hourR(h), 'です']; extra = (DW[d] || ['から'])[0];
+    } else {
+      const q = rp([["Quelle heure est-il maintenant ?", ['いま', 'なんじ', 'ですか'], 'なんようび'], ["Quel jour sommes-nous aujourd'hui ?", ['きょうは', 'なんようび', 'ですか'], 'なんじ'], ["C'est de quelle heure à quelle heure ?", ['なんじ', 'から', 'なんじ', 'まで', 'ですか'], 'の'], ["Ton anniversaire, c'est le combien ?", ['たんじょうびは', 'なんがつ', 'なんにち', 'ですか'], 'なんじ']]);
+      fr = q[0]; parts = q[1]; extra = q[2];
+    }
+    return {g: 'build', a, kick: 'Construis la phrase', prompt: fr, parts, tiles: shuffle(parts.concat(extra).map((t, i) => ({t, i}))), ans: sent(parts), tip: tipBuild(a.k), label: fr};
+  }
+};
+function sent(p) { let s = ''; p.forEach((w, i) => { const glue = /^(から|まで|の|です|ですか|はん)$/.test(w); s += (i && !glue ? ' ' : '') + w; }); return s + '。'; }
+const tipBuild = k => ({t: "ごご / ごぜん devant l'heure, はん collé derrière.", r: 'から (début) et まで (fin) se mettent après l\'heure ou le jour.', d: 'Du plus grand au plus petit : mois → jour, puis の pour relier l\'heure.', q: 'On met なん devant l\'unité : なんじ, なんようび, なんがつ, なんにち.'})[k];
+
+const MODES = [
+  ['clock', '時', "L'heure", 'Horloge et 24 h', ['clock', 'digital']],
+  ['listen', '耳', 'Écoute', "Trouve l'heure entendue", ['listen']],
+  ['date', '日', 'Les dates', 'ついたち, はつか…', ['date']],
+  ['dm', '月', 'Jours et mois', 'しがつ, かようび…', ['month', 'day']],
+  ['build', '文', 'Construire', 'から, まで, の, ごご', ['build']]
+];
+const ALLG = ['clock', 'digital', 'listen', 'date', 'date', 'month', 'day', 'build', 'build'];
+
+/* ——— état de session ——— */
+let view = 'home', Q = null;
+function start(mode) {
+  const N = 10; let list;
+  if (mode === 'err') list = shuffle(S.err).slice(0, N).map(e => G[e.g](e.a));
+  else { const gens = mode === 'all' ? ALLG : MODES.find(m => m[0] === mode)[4]; list = Array.from({length: N}, (_, i) => G[gens[i % gens.length]]()); if (mode === 'all') list = shuffle(list); }
+  Q = {mode, list, i: 0, ok: 0, wrong: [], locked: false, built: []};
+  view = 'quiz'; render(); scrollTo(0, 0);
+}
+const cur = () => Q.list[Q.i];
+const errKey = q => q.g + JSON.stringify(q.a);
+function answer(ok, given) {
+  const q = cur(); Q.locked = true;
+  if (ok) { Q.ok++; S.err = S.err.filter(e => errKey(e) !== errKey(q)); }
+  else { Q.wrong.push({q, given}); if (!S.err.some(e => errKey(e) === errKey(q))) S.err.push({g: q.g, a: q.a}); if (S.err.length > 60) S.err.shift(); }
+  save(); fx(ok);
+  fb.classList.toggle('ko', !ok);
+  fb.querySelector('h3').textContent = ok ? pick(['Bien joué !', 'Exact !', 'Parfait !', 'Oui !']) : 'Pas tout à fait';
+  const shown = q.shown || q.ans;
+  fb.querySelector('.a').innerHTML = `<span>${esc(shown)}</span><button class="say" data-say="${esc(q.say || q.ans)}" aria-label="Écouter">${SPK}</button>`;
+  fb.querySelector('.t').textContent = q.tip || '';
+  fb.classList.add('show');
+  speak(q.say || q.ans);
+  fb.querySelector('[data-act=cont]').focus({preventScroll: true});
+}
+function next() {
+  fb.classList.remove('show');
+  Q.i++; Q.locked = false; Q.built = [];
+  if (Q.i >= Q.list.length) {
+    view = 'end'; S.done++;
+    const pc = Math.round(Q.ok / Q.list.length * 100);
+    if (Q.mode !== 'err') S.best[Q.mode] = Math.max(S.best[Q.mode] || 0, pc);
+    save();
+  }
+  render(); scrollTo(0, 0);
+}
+
+/* ——— vues ——— */
+function home() {
+  const now = new Date(), e = S.err.length;
+  return `<div class="top"><div class="brand"><i></i>なんじ？</div><div class="muted">Fiche A6</div></div>
+  <div class="hero">${clock(now.getHours(), now.getMinutes())}<div><div class="muted">いま なんじですか。</div><b class="jp">${esc(timeR(now.getHours(), now.getMinutes(), true))}です。</b><button class="muted" data-say="いま ${esc(timeR(now.getHours(), now.getMinutes(), true))}です" style="text-decoration:underline;margin-top:4px">Écouter</button></div></div>
+  <h2>S'entraîner</h2>
+  <div class="modes">
+  <button class="mode all" data-act="start" data-m="all"><div><b>Tout mélanger</b><br><span>10 questions de toute la fiche</span></div><span style="font-size:22px;color:#fff">›</span></button>
+  ${e ? `<button class="mode err" data-act="start" data-m="err"><div><b>Revoir mes erreurs</b><br><span>${e} à retravailler</span></div><span style="font-size:22px">›</span></button>` : ''}
+  ${MODES.map(([k, ic, t, s]) => `<button class="mode" data-act="start" data-m="${k}"><div class="ic">${ic}</div><div><b>${t}</b><br><span>${s}${S.best[k] != null ? ' · record ' + S.best[k] + ' %' : ''}</span></div></button>`).join('')}
+  </div>
+  <h2>Réglages</h2>
+  <button class="set ${S.sound ? 'on' : ''}" data-act="sound"><span>Effets sonores</span><span class="sw"></span></button>
+  ${voice ? '' : '<p class="muted" style="margin-top:8px">Pas de voix japonaise trouvée. Sur iPhone : Réglages → Accessibilité → Contenu énoncé → Voix → Japonais.</p>'}`;
+}
+function quiz() {
+  const q = cur(), pc = Q.i / Q.list.length * 100;
+  let body = `<div class="qtop"><button class="x" data-act="quit" aria-label="Quitter">×</button><div class="bar"><i style="width:${pc}%"></i></div><span class="muted">${Q.i + 1}/${Q.list.length}</span></div>
+  <div class="pop"><div class="kick">${q.kick}</div><div class="prompt">${esc(q.prompt)}</div>`;
+  if (q.g === 'build') {
+    const used = new Set(Q.built);
+    body += `<div class="ans" id="ans">${Q.built.map((ti, j) => `<button class="tile" data-act="untile" data-j="${j}">${esc(q.tiles[ti].t)}</button>`).join('')}</div>
+    <div class="pool">${q.tiles.map((t, ti) => `<button class="tile ${used.has(ti) ? 'gone' : ''}" data-act="tile" data-ti="${ti}">${esc(t.t)}</button>`).join('')}</div>
+    <button class="btn red" data-act="check" ${Q.built.length ? '' : 'disabled'}>Valider</button>`;
+  } else {
+    body += `<div class="stage">${q.stage}</div><div class="opts">${q.opts.map((o, i) => `<button class="opt ${q.fr ? 'fr' : ''} ${q.num ? 'num' : ''}" data-act="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+  }
+  return body + '</div>';
+}
+function end() {
+  const n = Q.list.length, pc = Math.round(Q.ok / n * 100);
+  const msg = pc === 100 ? 'Sans faute !' : pc >= 80 ? 'Très bien !' : pc >= 50 ? 'Ça vient !' : 'On continue, ça va rentrer.';
+  return `<div class="top"><div class="brand"><i></i>Résultat</div></div>
+  <div class="score">${Q.ok}<small> / ${n}</small></div><p class="muted" style="text-align:center;margin:6px 0 4px">${msg}</p>
+  ${Q.wrong.length ? `<h2>À retravailler</h2><div class="errs">${Q.wrong.map(w => `<div class="er"><b>${esc(w.q.shown || w.q.ans)}</b><span>${esc(w.q.label)} · tu as mis : ${esc(w.given)}</span></div>`).join('')}</div>
+  <button class="btn ghost" data-act="copy">Copier pour Claude</button><div style="height:10px"></div>` : '<div style="height:18px"></div>'}
+  <button class="btn red" data-act="again">Recommencer</button><div style="height:10px"></div>
+  <button class="btn ghost" data-act="home">Accueil</button>`;
+}
+function render() { app.innerHTML = ({home, quiz, end})[view](); if (view === 'quiz' && cur().say && cur().g === 'listen' && !Q.locked) setTimeout(() => speak(cur().say), 250); }
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
+
+/* ——— événements ——— */
+document.addEventListener('click', e => {
+  const sb = e.target.closest('[data-say]'); if (sb) { speak(sb.dataset.say); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'start') start(b.dataset.m);
+  if (a === 'home' || a === 'quit') { fb.classList.remove('show'); view = 'home'; render(); }
+  if (a === 'again') start(Q.mode === 'err' && !S.err.length ? 'all' : Q.mode);
+  if (a === 'sound') { S.sound = !S.sound; save(); render(); }
+  if (a === 'replay') speak(cur().say);
+  if (a === 'cont') next();
+  if (a === 'opt' && !Q.locked) {
+    const q = cur(), o = q.opts[+b.dataset.i], ok = o === q.ans;
+    document.querySelectorAll('.opt').forEach((x, i) => { x.disabled = true; if (q.opts[i] === q.ans) x.classList.add('ok'); else if (x === b) x.classList.add('ko', 'shake'); else x.classList.add('dim'); });
+    answer(ok, o);
+  }
+  if (a === 'tile' && !Q.locked) { Q.built.push(+b.dataset.ti); render(); }
+  if (a === 'untile' && !Q.locked) { Q.built.splice(+b.dataset.j, 1); render(); }
+  if (a === 'check' && !Q.locked) {
+    const q = cur(), given = sent(Q.built.map(ti => q.tiles[ti].t)), ok = given === q.ans;
+    const el = document.getElementById('ans'); el.classList.add(ok ? 'ok' : 'ko'); if (!ok) el.classList.add('shake');
+    document.querySelectorAll('.tile').forEach(x => x.disabled = true);
+    answer(ok, given);
+  }
+  if (a === 'copy') {
+    const t = `Sensei, j'ai bossé la fiche A6 (l'heure et les dates) dans なんじ？ : ${Q.ok}/${Q.list.length}.\nMes erreurs :\n${Q.wrong.map(w => `- ${w.q.label} → bonne réponse : ${w.q.shown || w.q.ans} (j'ai mis : ${w.given})`).join('\n')}\nFais-moi travailler ça à l'oral.`;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copié, colle-le dans Claude')).catch(() => { prompt('Copie ce texte :', t); });
+  }
+});
+document.addEventListener('keydown', e => {
+  if (view !== 'quiz') return;
+  if (e.key === 'Enter' && fb.classList.contains('show')) { e.preventDefault(); next(); }
+  if (!Q.locked && /^[1-4]$/.test(e.key)) { const o = document.querySelectorAll('.opt')[+e.key - 1]; if (o) o.click(); }
+});
+render();
+setInterval(() => { if (view === 'home') { const h = document.querySelector('.hero'); if (h) render(); } }, 30000);
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
