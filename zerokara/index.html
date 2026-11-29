@@ -193,6 +193,30 @@ a.btn{text-decoration:none;white-space:nowrap;padding:0 12px;font-size:16px}
 .go{position:fixed;left:0;right:0;bottom:calc(var(--sb) + 68px);padding:10px 18px;background:linear-gradient(rgba(255,255,255,0),#fff 30%);z-index:4}
 .go .btn{max-width:524px;margin:0 auto}
 .kpad{height:76px}
+/* flashcards */
+.fcs{display:grid;gap:12px;margin:6px 0 14px}
+.fcs.two{grid-template-columns:1fr 1fr}
+.fc{perspective:900px;width:100%;aspect-ratio:3/4;display:block;-webkit-tap-highlight-color:transparent}
+.fcs:not(.two) .fc{aspect-ratio:auto;height:min(44vh,380px)}
+.fci{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.fc.flip .fci{transform:rotateY(180deg)}
+.fcf,.fcb{position:absolute;inset:0;border:2px solid var(--ink);border-radius:20px;display:grid;align-content:center;justify-items:center;gap:8px;padding:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff}
+.fcf{background:linear-gradient(var(--red2) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,var(--red2) 1px,transparent 1px) 0 0/26px 26px,#fff}
+.fcb{transform:rotateY(180deg);border-color:var(--red)}
+.fcf b,.fcb b{font-family:var(--jp);font-weight:700;line-height:1}
+.fcs:not(.two) .fcf b{font-size:min(40vw,170px)}
+.fcs.two .fcf b{font-size:min(26vw,120px)}
+.fcb b{font-size:44px}
+.fcb .rr{font-size:34px;font-weight:700;color:var(--red)}
+.fcs.two .fcb .rr{font-size:28px}
+.fcb .mn{font-size:15px;color:var(--ink);text-align:center;max-width:32ch}
+.fch{font-size:13px;color:var(--grey);position:absolute;bottom:12px;left:0;right:0;text-align:center}
+.tip{padding:14px 16px;border-radius:12px;background:var(--soft);font-size:16px;margin-bottom:14px}
+.tip b{font-family:var(--jp)}
+.fnav{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center}
+.fnav .ic{min-height:52px;border:2px solid var(--line);border-radius:14px;font-size:24px;font-weight:700}
+.fnav .ic:disabled{opacity:.35}
+.cnt{text-align:center;color:var(--grey);font-size:14px;margin:-4px 0 10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.draw{stroke-dashoffset:0}}
 @media (min-width:600px){.sheet{height:260px}.box{width:190px;height:190px}}
 </style>
@@ -204,7 +228,7 @@ a.btn{text-decoration:none;white-space:nowrap;padding:0 12px;font-size:16px}
  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>Parcours</button>
  <button data-tab="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>Révisions</button>
  <button data-tab="kana"><svg viewBox="0 0 24 24"><text x="12" y="18.5" font-size="18" font-weight="700" text-anchor="middle" fill="currentColor" font-family="sans-serif">ア</text></svg>Kana</button>
- <button data-tab="phrases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg>Phrases</button>
+ <button data-tab="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>Cartes</button>
  <button data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</button>
 </nav>
 <script>
@@ -710,7 +734,7 @@ function go(v) {
   render(); window.scrollTo(0, 0);
 }
 function render() {
-  app.innerHTML = ({home, learn, quiz, end, review, kana, phrases, profile})[view]();
+  app.innerHTML = ({home, learn, quiz, end, review, kana, phrases, cards, profile})[view]();
   if (view === 'quiz') afterQuiz();
 }
 const nextLesson = () => { const i = LESSONS.findIndex((_, i) => !S.done[i]); return i < 0 ? LESSONS.length - 1 : i; };
@@ -937,6 +961,96 @@ function kana() {
 }
 const kVisible = () => kRows().flatMap(([, , rows]) => rows.flat()).filter(Boolean).map(x => 'k:' + x).filter(k => ALL[k]);
 
+const SOS = {
+  h: [['あ','お',"あ (a) : deux traits qui se croisent vraiment. お (o) : une barre et un petit point à droite."],
+      ['い','り',"い (i) : deux traits courts à la même hauteur. り (ri) : le trait de droite est bien plus long."],
+      ['う','つ',"う (u) a un petit trait au-dessus. つ (tsu) n'a que la vague."],
+      ['き','さ',"き (ki) a deux barres. さ (sa) n'en a qu'une."],
+      ['さ','ち',"さ (sa) : le bas est un « c ». ち (chi) : le bas est un « c » à l'envers, comme un 5."],
+      ['し','つ',"し (shi) descend puis remonte, comme un J. つ (tsu) est couché, comme une vague."],
+      ['た','な',"た (ta) finit par deux petits traits. な (na) finit par une petite boucle."],
+      ['ぬ','め',"ぬ (nu) se termine par une petite boucle. め (me) non."],
+      ['ね','れ',"ね (ne) se termine par une boucle. れ (re) par une queue qui part vers la droite."],
+      ['れ','わ',"れ (re) : la queue remonte vers la droite. わ (wa) : un arrondi qui se referme."],
+      ['ね','わ',"ね (ne) a une boucle à la fin. わ (wa) juste un arrondi, sans boucle."],
+      ['る','ろ',"る (ru) a une boucle en bas. ろ (ro) non."],
+      ['は','ほ',"ほ (ho) a deux barres et le haut est fermé. は (ha) n'a qu'une barre."],
+      ['ほ','ま',"ほ (ho) a un trait vertical à gauche. ま (ma) non."],
+      ['こ','に',"に (ni) a un trait vertical à gauche. こ (ko) non."],
+      ['く','へ',"く (ku) pointe vers la gauche, comme <. へ (he) pointe vers le haut, comme un toit."]],
+  k: [['シ','ツ',"シ (shi) : petits traits couchés, le grand trait monte depuis le bas. ツ (tsu) : petits traits debout, le grand trait descend depuis le haut."],
+      ['ソ','ン',"ソ (so) : petit trait debout, le grand trait descend depuis le haut. ン (n) : petit trait couché, le grand trait monte depuis le bas."],
+      ['ク','タ',"タ (ta) a un petit trait en plus au milieu."],
+      ['ク','ケ',"ケ (ke) a une barre qui dépasse vers la droite."],
+      ['ウ','ワ',"ウ (u) a un petit trait en haut. ワ (wa) non."],
+      ['ワ','フ',"ワ (wa) a un trait vertical à gauche. フ (fu) non."],
+      ['ナ','メ',"ナ (na) : une croix bien droite. メ (me) : une croix penchée, en X."],
+      ['コ','ユ',"ユ (yu) : la barre du bas dépasse vers la gauche. コ (ko) : un coin net."],
+      ['ス','ヌ',"ヌ (nu) a un petit trait en plus qui croise."],
+      ['チ','テ',"チ (chi) : petit trait du haut penché, la tige traverse. テ (te) : deux barres droites, la tige part de la barre du bas."],
+      ['ア','マ',"ア (a) a une tige qui descend. マ (ma) finit par un petit trait vers la droite."],
+      ['サ','セ',"サ (sa) a deux tiges verticales. セ (se) une seule, qui finit en coin vers la droite."],
+      ['ル','レ',"ル (ru) a deux traits. レ (re) un seul."]]
+};
+const CDECK = {
+  base: ['Base', s => s === 'h' ? KANA_H : KANA_K],
+  dak: ['が・ぱ', s => s === 'h' ? KANA_H_DAK : KANA_K_DAK],
+  yoon: ['Combinés', s => s === 'h' ? KANA_H_YOON : KANA_K_YOON],
+  sel: ['Ma sélection', null],
+  weak: ['Mes fragiles', null]
+};
+let cMode = S.cMode || 'one', cDeck = S.cDeck || 'base', cScript = S.kScript || 'h', cIdx = 0, cOrder = null;
+const kOf = (k, r, m) => ({k, r, m: m || (ALL['k:' + k] && ALL['k:' + k].m) || ''});
+const isKata = k => /[゠-ヿ]/.test(k);
+function cList() {
+  if (cMode === 'two') return SOS[cScript];
+  let L;
+  if (cDeck === 'sel') L = [...sel].map(x => ALL[x]).filter(x => x && isKata(x.k) === (cScript === 'k')).map(x => kOf(x.k, x.r, x.m));
+  else if (cDeck === 'weak') L = Object.keys(S.srs).filter(x => x.startsWith('k:') && ALL[x] && isKata(ALL[x].k) === (cScript === 'k') && (S.srs[x].b <= 2 || S.srs[x].ko > S.srs[x].ok / 2)).map(x => kOf(ALL[x].k, ALL[x].r, ALL[x].m));
+  else L = CDECK[cDeck][1](cScript).map(([k, r, m]) => kOf(k, r, m));
+  if (cOrder && cOrder.length === L.length) L = cOrder.map(i => L[i]);
+  return L;
+}
+const cReset = () => { cIdx = 0; cOrder = null; S.cMode = cMode; S.cDeck = cDeck; save(); };
+const fcard = (it, i, small) => `<button class="fc" data-act="cflip" data-i="${i}" aria-label="Retourner la carte"><div class="fci">
+  <div class="fcf"><b>${esc(it.k)}</b><span class="fch">Touche pour retourner</span></div>
+  <div class="fcb"><b>${esc(it.k)}</b><div class="rr">${esc(it.r)}</div>${!small && it.m ? `<div class="mn">${esc(it.m)}</div>` : ''}</div></div></button>`;
+function cards() {
+  const L = cList(), n = L.length; if (cIdx >= n) cIdx = 0;
+  const seg = (k, a, b) => `<div class="seg"><button class="${k === a[0] ? 'on' : ''}" data-act="${a[2]}" data-v="${a[0]}">${a[1]}</button><button class="${k === b[0] ? 'on' : ''}" data-act="${b[2]}" data-v="${b[0]}">${b[1]}</button></div>`;
+  let head = `<div class="top"><div class="brand"><i></i>Flashcards</div></div>
+  ${seg(cScript, ['h', 'Hiragana', 'cscript'], ['k', 'Katakana', 'cscript'])}
+  ${seg(cMode, ['one', 'Une carte', 'cmode'], ['two', 'Deux côte à côte', 'cmode'])}`;
+  if (cMode === 'one') {
+    const chips = Object.entries(CDECK).map(([k, [lab]]) => {
+      const c = k === 'sel' ? [...sel].filter(x => ALL[x] && isKata(ALL[x].k) === (cScript === 'k')).length : null;
+      if (k === 'sel' && !c) return '';
+      return `<button class="chip ${k === cDeck ? 'on' : ''}" data-act="cdeck" data-v="${k}">${lab}${c ? ' (' + c + ')' : ''}</button>`;
+    }).join('');
+    head += `<div class="chips">${chips}</div>`;
+    if (!n) return head + `<p class="muted">${cDeck === 'weak' ? "Pas encore de kana fragiles : fais quelques quiz d'abord." : 'Aucune carte ici.'}</p>`;
+    return head + `<div class="cnt">${cIdx + 1} / ${n}</div><div class="fcs" id="fcs">${fcard(L[cIdx], 0)}</div>
+    <div class="fnav"><button class="ic" data-act="cprev" ${cIdx ? '' : 'disabled'} aria-label="Précédente">‹</button><button class="btn ghost" data-act="cshuf">Mélanger</button><button class="ic" data-act="cnext" ${cIdx < n - 1 ? '' : 'disabled'} aria-label="Suivante">›</button></div>`;
+  }
+  const [a, b, tip] = L[cIdx], A = ALL['k:' + a] || {}, B = ALL['k:' + b] || {};
+  const ra = A.r || romaji(a), rb = B.r || romaji(b);
+  return head + `<p class="muted" style="margin:0 0 6px">Les sosies côte à côte. Devine les deux, puis retourne-les.</p><div class="cnt">${cIdx + 1} / ${n}</div>
+  <div class="fcs two" id="fcs">${fcard({k: a, r: ra}, 0, 1)}${fcard({k: b, r: rb}, 1, 1)}</div>
+  <div class="tip" id="ctip" style="display:none">${esc(tip)}</div>
+  <div class="fnav"><button class="ic" data-act="cprev" ${cIdx ? '' : 'disabled'} aria-label="Précédentes">‹</button><button class="btn ghost" data-act="cboth">Retourner les deux</button><button class="ic" data-act="cnext" ${cIdx < n - 1 ? '' : 'disabled'} aria-label="Suivantes">›</button></div>`;
+}
+function cFlip(el) {
+  el.classList.toggle('flip');
+  if (el.classList.contains('flip')) speak(el.querySelector('.fcf b').textContent);
+  const all = [...document.querySelectorAll('#fcs .fc')], t = document.getElementById('ctip');
+  if (t) t.style.display = all.every(x => x.classList.contains('flip')) ? 'block' : 'none';
+}
+function cStep(d) { const n = cList().length; const j = cIdx + d; if (j < 0 || j >= n) return; cIdx = j; render(); }
+let tx = null;
+document.addEventListener('touchstart', e => { tx = view === 'cards' && e.target.closest('#fcs') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive: true});
+document.addEventListener('touchend', e => { if (!tx) return; const dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1]; tx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = Date.now(); cStep(dx < 0 ? 1 : -1); } }, {passive: true});
+let swiped = 0;
+
 function phrases() {
   const cats = ['Toutes', ...new Set(PHRASES.map(p => p.c))];
   const list = PHRASES.filter(p => phraseCat === 'Toutes' || p.c === phraseCat);
@@ -998,6 +1112,14 @@ document.addEventListener('click', e => {
   if (a === 'free') startQuiz('free');
   if (a === 'pquiz') startQuiz('phrases');
   if (a === 'cat') { phraseCat = b.dataset.c; render(); }
+  if (a === 'cflip') { if (Date.now() - swiped > 400) cFlip(b); }
+  if (a === 'cboth') { const all = [...document.querySelectorAll('#fcs .fc')], f = !all.every(x => x.classList.contains('flip')); all.forEach(x => x.classList.toggle('flip', f)); if (f) speak(all.map(x => x.querySelector('.fcf b').textContent).join('、')); const t = document.getElementById('ctip'); if (t) t.style.display = f ? 'block' : 'none'; }
+  if (a === 'cprev') cStep(-1);
+  if (a === 'cnext') cStep(1);
+  if (a === 'cshuf') { const n = cList().length; cOrder = null; const L0 = cList().length; cOrder = shuffle([...Array(L0).keys()]); cIdx = 0; render(); }
+  if (a === 'cscript') { cScript = b.dataset.v; kScript = cScript; saveSel(); cReset(); render(); }
+  if (a === 'cmode') { cMode = b.dataset.v; cReset(); render(); }
+  if (a === 'cdeck') { cDeck = b.dataset.v; cReset(); render(); }
   if (a === 'kscript') { kScript = b.dataset.s; saveSel(); render(); }
   if (a === 'kcell') { const k = b.dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k); speak(ALL[k].k); saveSel(); render(); }
   if (a === 'krow') { const ks = b.dataset.keys.split(','), on = ks.every(k => sel.has(k)); ks.forEach(k => on ? sel.delete(k) : sel.add(k)); saveSel(); render(); }
